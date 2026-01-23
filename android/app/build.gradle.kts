@@ -8,7 +8,10 @@ plugins {
 android {
     namespace = "com.example.project_app"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+
+    // +++ កែត្រង់នេះ (ដាក់លេខ Version ឱ្យច្បាស់ៗ) +++
+    ndkVersion = "27.0.12077973"
+    // +++++++++++++++++++++++++++++++++++++++++++
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

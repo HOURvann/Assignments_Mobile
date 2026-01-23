@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'otp_screen.dart'; // ត្រូវប្រាកដថាព្រះអង្គបានបង្កើត file នេះហើយ (តាមជំហានទី ២ ដែលខ្ញុំបានផ្ញើជូនមុននេះ)
+import 'otp_screen.dart'; // ត្រូវប្រាកដថាមាន file នេះ
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -12,10 +12,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
-  // មុខងារនេះនឹងដំណើរការពេលចុចប៊ូតុង
+  // ពណ៌ដែលប្រើប្រាស់ (Dark UI Theme - ដូច Login & Register)
+  final Color bgColor = const Color(0xFF161E31);      // ផ្ទៃខាងក្រោយ
+  final Color cardColor = const Color(0xFF222C42);    // ផ្ទៃប្រអប់
+  final Color accentColor = const Color(0xFF3B6AA0);  // ពណ៌ស៊ុម/Highlight
+  final Color textColor = const Color(0xFFE0E0E0);    // ពណ៌អក្សរ
+
   void _handleSendEmail() {
     if (_formKey.currentState!.validate()) {
-      // រុញទៅកាន់ OtpScreen ដោយផ្ញើ Email ទៅជាមួយ
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -28,11 +32,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // ប្រើពណ៌ផ្ទៃងងឹត
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: IconThemeData(color: Colors.blue.shade900),
+        // ព្រួញត្រឡប់ក្រោយពណ៌ស
+        iconTheme: IconThemeData(color: textColor),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -43,59 +48,111 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             children: [
               Text(
                 "ភ្លេចពាក្យសម្ងាត់?",
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.blue.shade900),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: textColor),
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 "កុំបារម្ភ! សូមបញ្ចូលអ៊ីមែលដែលបានចុះឈ្មោះ ដើម្បីទទួលយកលេខកូដ OTP។",
-                style: TextStyle(color: Colors.grey, height: 1.5),
+                style: TextStyle(color: textColor.withOpacity(0.6), height: 1.5),
               ),
               const SizedBox(height: 40),
 
-              // រូបភាព Icon ធំ
+              // រូបភាព Icon ធំ (ដាក់ក្នុងរង្វង់ដូច Login)
               Center(
-                child: Icon(Icons.lock_reset_rounded, size: 100, color: Colors.blue.shade100),
+                child: Container(
+                  padding: const EdgeInsets.all(30),
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: cardColor,
+                      border: Border.all(color: accentColor, width: 2),
+                      boxShadow: [
+                        BoxShadow(color: accentColor.withOpacity(0.3), blurRadius: 20, spreadRadius: 1)
+                      ]
+                  ),
+                  child: Icon(Icons.lock_reset_rounded, size: 80, color: textColor),
+                ),
               ),
               const SizedBox(height: 40),
 
-              // ប្រអប់បញ្ចូល Email
-              TextFormField(
+              // ប្រអប់បញ្ចូល Email (ប្រើ Style ថ្មី)
+              _buildTextField(
                 controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: "អ៊ីមែលរបស់អ្នក",
-                  prefixIcon: const Icon(Icons.email_outlined),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'សូមបំពេញអ៊ីមែល';
-                  }
-                  if (!value.contains('@')) {
-                    return 'ទម្រង់អ៊ីមែលមិនត្រឹមត្រូវ';
-                  }
-                  return null;
-                },
+                label: "អ៊ីមែលរបស់អ្នក",
+                icon: Icons.email_outlined,
               ),
+
               const SizedBox(height: 30),
 
               // ប៊ូតុងបញ្ជូន
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 55,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue.shade900,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    elevation: 5,
+                    shadowColor: Colors.blue.shade900.withOpacity(0.5),
                   ),
                   onPressed: _handleSendEmail,
-                  child: const Text("ទទួលយកកូដ OTP", style: TextStyle(fontSize: 16, color: Colors.white)),
+                  child: const Text("ទទួលយកកូដ OTP", style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  // Widget សម្រាប់បង្កើត Input Field ឱ្យស្អាតដូច Theme
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+  }) {
+    return TextFormField(
+      controller: controller,
+      style: TextStyle(color: textColor), // ពណ៌អក្សរពេលវាយ
+      keyboardType: TextInputType.emailAddress,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: textColor.withOpacity(0.5)),
+        prefixIcon: Icon(icon, color: accentColor),
+        filled: true,
+        fillColor: cardColor, // ពណ៌ផ្ទៃប្រអប់
+
+        // ស៊ុមពេលធម្មតា
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: accentColor.withOpacity(0.3)),
+        ),
+
+        // ស៊ុមពេលចុចវាយ
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide(color: accentColor, width: 1.5),
+        ),
+
+        // ស៊ុមពេលមាន Error
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
+      ),
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return 'សូមបំពេញអ៊ីមែល';
+        }
+        if (!value.contains('@')) {
+          return 'ទម្រង់អ៊ីមែលមិនត្រឹមត្រូវ';
+        }
+        return null;
+      },
     );
   }
 }

@@ -1,17 +1,20 @@
+import 'dart:ui'; // ✅ សំខាន់ណាស់! ត្រូវតែមានទើបធ្វើកញ្ចក់បាន
 import 'package:flutter/material.dart';
 
-// ១. កែ Model៖ បន្ថែម variable color
+// ១. Model (រក្សាទុកដដែល)
 class TrafficSign {
   final String title;
-  final String category; // Warning, Prohibition, Mandatory
+  final String category;
+  final String categoryKh;
   final IconData icon;
-  final Color color; // <--- បន្ថែមថ្មីត្រង់នេះ
+  final Color color;
 
   TrafficSign({
     required this.title,
     required this.category,
+    required this.categoryKh,
     required this.icon,
-    required this.color, // <--- តម្រូវឱ្យដាក់ពណ៌
+    required this.color,
   });
 }
 
@@ -23,16 +26,20 @@ class SignsScreen extends StatefulWidget {
 }
 
 class _SignsScreenState extends State<SignsScreen> {
-  // ២. កែ Data៖ កំណត់ពណ៌ឱ្យត្រូវតាមប្រភេទសញ្ញា
+  // ពណ៌ដែលប្រើប្រាស់ (Deep Dark UI - ងងឹតជាងមុន កុំឱ្យចាំង)
+  final Color bgColor = const Color(0xFF0F1115);      // ខ្មៅដិត (Deep Black/Blue)
+  final Color textColor = const Color(0xFFE0E0E0);    // ពណ៌អក្សរ
+
+  // Data
   final List<TrafficSign> _allSigns = [
-    TrafficSign(title: "ឈប់ (Stop)", category: "Prohibition", icon: Icons.hexagon_outlined, color: Colors.red),
-    TrafficSign(title: "ហាមចត", category: "Prohibition", icon: Icons.do_not_disturb_on, color: Colors.red),
-    TrafficSign(title: "ផ្លូវកោង", category: "Warning", icon: Icons.turn_right, color: Colors.orange),
-    TrafficSign(title: "ផ្លូវរអិល", category: "Warning", icon: Icons.waves, color: Colors.orange),
-    TrafficSign(title: "បត់ស្តាំ", category: "Mandatory", icon: Icons.turn_right_rounded, color: Colors.blue),
-    TrafficSign(title: "ទៅមុខត្រង់", category: "Mandatory", icon: Icons.arrow_upward, color: Colors.blue),
-    TrafficSign(title: "ហាមចូល", category: "Prohibition", icon: Icons.remove_circle, color: Colors.red),
-    TrafficSign(title: "សាលារៀន", category: "Warning", icon: Icons.school, color: Colors.orange),
+    TrafficSign(title: "ឈប់ (Stop)", category: "Prohibition", categoryKh: "ហាមឃាត់", icon: Icons.hexagon_outlined, color: Colors.redAccent),
+    TrafficSign(title: "ហាមចត", category: "Prohibition", categoryKh: "ហាមឃាត់", icon: Icons.do_not_disturb_on, color: Colors.redAccent),
+    TrafficSign(title: "ផ្លូវកោង", category: "Warning", categoryKh: "គ្រោះថ្នាក់", icon: Icons.turn_right, color: Colors.orangeAccent),
+    TrafficSign(title: "ផ្លូវរអិល", category: "Warning", categoryKh: "គ្រោះថ្នាក់", icon: Icons.waves, color: Colors.orangeAccent),
+    TrafficSign(title: "បត់ស្តាំ", category: "Mandatory", categoryKh: "បញ្ជា", icon: Icons.turn_right_rounded, color: Colors.blueAccent),
+    TrafficSign(title: "ទៅមុខត្រង់", category: "Mandatory", categoryKh: "បញ្ជា", icon: Icons.arrow_upward, color: Colors.blueAccent),
+    TrafficSign(title: "ហាមចូល", category: "Prohibition", categoryKh: "ហាមឃាត់", icon: Icons.remove_circle, color: Colors.redAccent),
+    TrafficSign(title: "សាលារៀន", category: "Warning", categoryKh: "គ្រោះថ្នាក់", icon: Icons.school, color: Colors.orangeAccent),
   ];
 
   String _searchQuery = "";
@@ -40,7 +47,7 @@ class _SignsScreenState extends State<SignsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Logic សម្រាប់ Filter និង Search (នៅដដែល)
+    // Logic Filter
     final filteredSigns = _allSigns.where((sign) {
       final matchesSearch = sign.title.toLowerCase().contains(_searchQuery.toLowerCase());
       final matchesCategory = _selectedCategory == "All" || sign.category == _selectedCategory;
@@ -48,146 +55,243 @@ class _SignsScreenState extends State<SignsScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text("ផ្លាកសញ្ញាចរាចរណ៍", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-      ),
-      body: Column(
+      backgroundColor: bgColor, // ផ្ទៃងងឹតល្អ
+      // បន្ថែមរូប Background ព្រិលៗពីក្រោយបន្តិច (Optional) ដើម្បីឱ្យឃើញ Effect កញ្ចក់ច្បាស់
+      body: Stack(
         children: [
-          // ប្រអប់ Search
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: TextField(
-              onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: InputDecoration(
-                hintText: "ស្វែងរកផ្លាកសញ្ញា...",
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 20),
-              ),
-            ),
-          ),
+          // ១. Background Elements (ដុំពន្លឺខាងក្រោយ ដើម្បីឱ្យកញ្ចក់មើលទៅថ្លា)
+          Positioned(top: -50, left: -50, child: _buildGlowOrb(Colors.blue, 200)),
+          Positioned(bottom: 100, right: -50, child: _buildGlowOrb(Colors.purple, 250)),
+          Positioned(top: 200, right: 20, child: _buildGlowOrb(Colors.orange.withOpacity(0.3), 150)),
 
-          // ប៊ូតុង Filter
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+          // ២. Content ខាងមុខ
+          SafeArea(
+            child: Column(
               children: [
-                _buildFilterChip("All", "ទាំងអស់"),
-                const SizedBox(width: 10),
-                _buildFilterChip("Warning", "សញ្ញាគ្រោះថ្នាក់"),
-                const SizedBox(width: 10),
-                _buildFilterChip("Prohibition", "សញ្ញាហាមឃាត់"),
-                const SizedBox(width: 10),
-                _buildFilterChip("Mandatory", "សញ្ញាបញ្ជា"),
+                // Header (AppBar)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.arrow_back, color: textColor),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      Text("ផ្លាកសញ្ញាចរាចរណ៍", style: TextStyle(color: textColor, fontSize: 22, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+
+                // ប្រអប់ Search (Glass Style)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: _buildGlassContainer(
+                    child: TextField(
+                      style: TextStyle(color: textColor),
+                      onChanged: (value) => setState(() => _searchQuery = value),
+                      decoration: InputDecoration(
+                        hintText: "ស្វែងរកផ្លាកសញ្ញា...",
+                        hintStyle: TextStyle(color: textColor.withOpacity(0.5)),
+                        prefixIcon: Icon(Icons.search, color: textColor.withOpacity(0.7)),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Filter Chips
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      _buildFilterChip("All", "ទាំងអស់", Colors.white),
+                      const SizedBox(width: 10),
+                      _buildFilterChip("Warning", "គ្រោះថ្នាក់", Colors.orangeAccent),
+                      const SizedBox(width: 10),
+                      _buildFilterChip("Prohibition", "ហាមឃាត់", Colors.redAccent),
+                      const SizedBox(width: 10),
+                      _buildFilterChip("Mandatory", "បញ្ជា", Colors.blueAccent),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Grid View (Glass Cards)
+                Expanded(
+                  child: GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      childAspectRatio: 0.85,
+                      crossAxisSpacing: 15,
+                      mainAxisSpacing: 15,
+                    ),
+                    itemCount: filteredSigns.length,
+                    itemBuilder: (context, index) {
+                      return _buildGlassSignCard(filteredSigns[index]);
+                    },
+                  ),
+                ),
               ],
             ),
           ),
-
-          const SizedBox(height: 20),
-
-          // Grid View
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.85,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
-              ),
-              itemCount: filteredSigns.length,
-              itemBuilder: (context, index) {
-                final sign = filteredSigns[index];
-                return _buildSignCard(sign);
-              },
-            ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildFilterChip(String categoryValue, String label) {
+  // Widget: ដុំពន្លឺ Background (ដើម្បីឱ្យកញ្ចក់មើលទៅថ្លា)
+  Widget _buildGlowOrb(Color color, double size) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withOpacity(0.15), // ពន្លឺព្រិលៗ
+        boxShadow: [
+          BoxShadow(color: color.withOpacity(0.2), blurRadius: 100, spreadRadius: 20),
+        ],
+      ),
+    );
+  }
+
+  // Widget: ប្រអប់កញ្ចក់ទូទៅ (សម្រាប់ Search)
+  Widget _buildGlassContainer({required Widget child}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0), // ធ្វើឱ្យព្រិលខាងក្រោយ
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.05), // ពណ៌សថ្លាៗ
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withOpacity(0.1)), // ស៊ុមសថ្លា
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  // Widget: Filter Chip (Glass Style)
+  Widget _buildFilterChip(String categoryValue, String label, Color dotColor) {
     final isSelected = _selectedCategory == categoryValue;
+
     return GestureDetector(
       onTap: () => setState(() => _selectedCategory = categoryValue),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.blueAccent[700] : Colors.white,
-          borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: isSelected ? Colors.transparent : Colors.grey.shade300),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : Colors.grey[700],
-            fontWeight: FontWeight.bold,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              // បើ Select ដាក់ពណ៌ច្បាស់ បើអត់ដាក់ថ្លា
+              color: isSelected ? dotColor.withOpacity(0.3) : Colors.white.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(
+                color: isSelected ? dotColor.withOpacity(0.5) : Colors.white.withOpacity(0.1),
+              ),
+            ),
+            child: Row(
+              children: [
+                if (categoryValue != "All") ...[
+                  CircleAvatar(radius: 4, backgroundColor: dotColor),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : textColor.withOpacity(0.7),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  // ៣. កែ UI៖ យកពណ៌មកប្រើ (Modern Style)
-  Widget _buildSignCard(TrafficSign sign) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        // ដាក់ Border ពណ៌ស្តើងៗតាមប្រភេទសញ្ញា
-        border: Border.all(color: sign.color.withOpacity(0.2), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: sign.color.withOpacity(0.1), // ស្រមោលមានពណ៌
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          )
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // រង្វង់ផ្ទៃខាងក្រោយ Icon (ពណ៌ស្តើង)
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: sign.color.withOpacity(0.1),
-              shape: BoxShape.circle,
+  // Widget: Sign Card (REAL GLASSMORPHISM)
+  Widget _buildGlassSignCard(TrafficSign sign) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: BackdropFilter(
+        // ចំណុចសំខាន់៖ ធ្វើឱ្យ Background ខាងក្រោយកាតនេះព្រិល
+        filter: ImageFilter.blur(sigmaX: 15.0, sigmaY: 15.0),
+        child: Container(
+          decoration: BoxDecoration(
+            // ដាក់ពណ៌សថ្លាៗ (5%)
+            color: Colors.white.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(20),
+            // ស៊ុមពណ៌សស្តើងៗ ធ្វើឱ្យដូចគែមកញ្ចក់
+            border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+            // ដាក់ Gradient តិចៗឱ្យដូចចំណាំងពន្លឺ
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withOpacity(0.1),
+                Colors.white.withOpacity(0.05),
+              ],
             ),
-            // Icon ពណ៌ដិត
-            child: Icon(sign.icon, size: 45, color: sign.color),
           ),
-          const SizedBox(height: 15),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Icon ក្នុងរង្វង់ (ថ្លាដូចគ្នា)
+              Container(
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                    color: sign.color.withOpacity(0.2), // ពណ៌តាមប្រភេទសញ្ញា តែថ្លា
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      // ពន្លឺ Glow តិចៗចេញពី Icon
+                      BoxShadow(color: sign.color.withOpacity(0.3), blurRadius: 20, spreadRadius: 1)
+                    ]
+                ),
+                child: Icon(sign.icon, size: 40, color: Colors.white), // Icon ពណ៌សឱ្យច្បាស់
+              ),
+              const SizedBox(height: 15),
 
-          Text(
-            sign.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            textAlign: TextAlign.center,
+              // ចំណងជើង
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Text(
+                  sign.title,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textColor),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              // Tag ប្រាប់ប្រភេទ
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: sign.color.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: sign.color.withOpacity(0.5)),
+                ),
+                child: Text(
+                  sign.categoryKh,
+                  style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+              )
+            ],
           ),
-
-          const SizedBox(height: 8),
-
-          // Tag ប្រាប់ប្រភេទសញ្ញា
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: sign.color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              sign.category,
-              style: TextStyle(fontSize: 10, color: sign.color, fontWeight: FontWeight.bold),
-            ),
-          )
-        ],
+        ),
       ),
     );
   }
