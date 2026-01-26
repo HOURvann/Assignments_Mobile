@@ -1,5 +1,6 @@
 import 'dart:ui'; // ✅ សំខាន់ណាស់! ត្រូវតែមានទើបធ្វើកញ្ចក់បាន
 import 'package:flutter/material.dart';
+import '../screens/home_screen.dart';
 
 // ១. Model (រក្សាទុកដដែល)
 class TrafficSign {
@@ -45,6 +46,7 @@ class _SignsScreenState extends State<SignsScreen> {
   String _searchQuery = "";
   String _selectedCategory = "All";
 
+
   @override
   Widget build(BuildContext context) {
     // Logic Filter
@@ -55,34 +57,49 @@ class _SignsScreenState extends State<SignsScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: bgColor, // ផ្ទៃងងឹតល្អ
-      // បន្ថែមរូប Background ព្រិលៗពីក្រោយបន្តិច (Optional) ដើម្បីឱ្យឃើញ Effect កញ្ចក់ច្បាស់
+      backgroundColor: bgColor,
       body: Stack(
         children: [
-          // ១. Background Elements (ដុំពន្លឺខាងក្រោយ ដើម្បីឱ្យកញ្ចក់មើលទៅថ្លា)
+          // ១. Background Elements (Glow Effects)
           Positioned(top: -50, left: -50, child: _buildGlowOrb(Colors.blue, 200)),
           Positioned(bottom: 100, right: -50, child: _buildGlowOrb(Colors.purple, 250)),
           Positioned(top: 200, right: 20, child: _buildGlowOrb(Colors.orange.withOpacity(0.3), 150)),
 
-          // ២. Content ខាងមុខ
+          // ២. Content
           SafeArea(
             child: Column(
               children: [
-                // Header (AppBar)
+
+                // --- Header (AppBar) ---
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
                   child: Row(
                     children: [
                       IconButton(
                         icon: Icon(Icons.arrow_back, color: textColor),
-                        onPressed: () => Navigator.pop(context),
+                        onPressed: () {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(builder: (context) => const HomeScreen()),
+                                (route) => false,
+                          );
+                        },
                       ),
-                      Text("ផ្លាកសញ្ញាចរាចរណ៍", style: TextStyle(color: textColor, fontSize: 22, fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 10),
+                      // បន្ថែមចំណងជើងនៅទីនេះ
+                      Text(
+                        "ផ្លាកសញ្ញាចរាចរណ៍",
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ],
                   ),
-                ),
+                ), // <--- កន្លែងដែលព្រះអង្គភ្លេចបិទពីមុន
 
-                // ប្រអប់ Search (Glass Style)
+                // --- Search Bar (Glass Style) ---
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: _buildGlassContainer(
@@ -102,7 +119,7 @@ class _SignsScreenState extends State<SignsScreen> {
 
                 const SizedBox(height: 20),
 
-                // Filter Chips
+                // --- Filter Chips ---
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -121,9 +138,11 @@ class _SignsScreenState extends State<SignsScreen> {
 
                 const SizedBox(height: 20),
 
-                // Grid View (Glass Cards)
+                // --- Grid View (Glass Cards) ---
                 Expanded(
-                  child: GridView.builder(
+                  child: filteredSigns.isEmpty
+                      ? Center(child: Text("រកមិនឃើញទិន្នន័យ", style: TextStyle(color: textColor.withOpacity(0.5))))
+                      : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,

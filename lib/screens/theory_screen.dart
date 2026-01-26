@@ -86,7 +86,7 @@ class TheoryScreen extends StatelessWidget {
           // image: DecorationImage(image: AssetImage('assets/bg_pattern.png'), fit: BoxFit.cover, opacity: 0.1),
         ),
         child: GridView.builder(
-          padding: const EdgeInsets.only(top: 100, left: 20, right: 20, bottom: 20),
+          padding: const EdgeInsets.only(top: 150, left: 20, right: 20, bottom: 20),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2, // មួយជួរមាន ២
             childAspectRatio: 1.1, // កម្ពស់ធៀបនឹងទទឹង (ធ្វើឱ្យប្រអប់ការ៉េល្មម)

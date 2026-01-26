@@ -7,6 +7,7 @@ import 'dart:ui'; // ត្រូវមានអាមួយនេះ ទើប�
 import 'documents_screen.dart';
 import 'quiz_category_screen.dart'; // ត្រូវមានបន្ទាត់នេះ
 import 'theory_screen.dart';
+import 'game_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -138,22 +139,81 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+// --- Widget: Drawer (ម៉ឺនុយចំហៀងថ្មី) ---
   Widget _buildDrawer() {
     return Drawer(
       child: Container(
-        color: bgColor,
+        color: bgColor, // ពណ៌ផ្ទៃដូច Homepage
         child: Column(
           children: [
+            // Header
             UserAccountsDrawerHeader(
-              decoration: const BoxDecoration(color: Colors.transparent),
-              currentAccountPicture: const CircleAvatar(backgroundImage: NetworkImage("https://cdn-icons-png.flaticon.com/512/3135/3135715.png")),
-              accountName: Text("សួស្ដី! វីរៈ វណ្ណដា", style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
-              accountEmail: Text("vanda@example.com", style: TextStyle(color: textColor.withOpacity(0.7))),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Colors.blue.shade900, accentColor],
+                ),
+              ),
+              currentAccountPicture: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: const CircleAvatar(
+                  backgroundImage: NetworkImage("https://cdn-icons-png.flaticon.com/512/3135/3135715.png"),
+                ),
+              ),
+              accountName: const Text(
+                "វ៉ន វណ្ណដា",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              accountEmail: const Text(
+                "kimhak@example.com",
+                style: TextStyle(color: Colors.white70),
+              ),
             ),
-            ListTile(leading: Icon(Icons.logout, color: textColor), title: Text("ចាកចេញ", style: TextStyle(color: textColor)), onTap: (){}),
+
+            // Menu Items
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _buildDrawerItem(Icons.home_outlined, "ទំព័រដើម", textColor, () {
+                    Navigator.pop(context);
+                  }),
+                  _buildDrawerItem(Icons.info_outline, "អំពីកម្មវិធី", textColor, () {}),
+                  _buildDrawerItem(Icons.help_outline, "ទាក់ទងយើង", textColor, () {}),
+                  _buildDrawerItem(Icons.share_outlined, "ចែករំលែកកម្មវិធី", textColor, () {}),
+
+                  Divider(color: textColor.withOpacity(0.2), indent: 20, endIndent: 20),
+
+                  _buildDrawerItem(Icons.settings_outlined, "ការកំណត់", textColor, () {}),
+                  _buildDrawerItem(Icons.logout, "ចាកចេញ", Colors.redAccent, () {}),
+                ],
+              ),
+            ),
+
+            // Version
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Text(
+                "Version 1.0.0",
+                style: TextStyle(color: textColor.withOpacity(0.3)),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildDrawerItem(IconData icon, String title, Color color, VoidCallback onTap) {
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(title, style: TextStyle(color: color, fontSize: 16)),
+      trailing: Icon(Icons.arrow_forward_ios, size: 14, color: color.withOpacity(0.3)),
+      onTap: onTap,
     );
   }
 }
@@ -265,7 +325,7 @@ class _HomeContentState extends State<HomeContent> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text("សួស្ដី, អ្នកបើកបរ", style: TextStyle(color: textColor.withOpacity(0.6), fontSize: 10)),
-                    Text("វីរៈ វណ្ណដា", style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 16)),
+                    Text("វ៉ន វណ្ណដា", style: TextStyle(color: textColor, fontWeight: FontWeight.bold, fontSize: 16)),
                   ],
                 ),
                 const Spacer(),
@@ -397,9 +457,20 @@ class _HomeContentState extends State<HomeContent> {
                   }),
                   const SizedBox(height: 15),
 
-                  _buildActionCard(context, "កម្សាន្ត", Icons.videogame_asset, Colors.purple, () {}),
+                  _buildActionCard(
+                      context,
+                      "កម្សាន្ត",
+                      Icons.videogame_asset,
+                      Colors.purple,
+                          () {
+                        // ដាក់ Navigator ទៅ GameScreen
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const GameScreen())
+                        );
+                      }
+                  ),
                   const SizedBox(height: 15),
-
                   _buildActionCard(context, "ផ្លាកសញ្ញា", Icons.traffic, Colors.green, () {
                     Navigator.push(context, MaterialPageRoute(builder: (context) => const SignsScreen()));
                   }),

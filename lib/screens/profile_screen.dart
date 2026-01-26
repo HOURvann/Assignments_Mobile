@@ -88,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 15),
                 // ឈ្មោះ
                 Text(
-                  "វីរៈ វណ្ណដា", // Vorn Vannda
+                  "វ៉ន វណ្ណដា", // Vorn Vannda
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textColor),
                 ),
                 const SizedBox(height: 5),
